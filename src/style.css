@@ -191,6 +191,10 @@ main {
   margin-top: 34px;
 }
 
+.hero-actions .button {
+  font-weight: 600;
+}
+
 .button,
 .icon-text-button,
 .example-button {
@@ -201,7 +205,7 @@ main {
   min-height: 42px;
   border: 1px solid transparent;
   border-radius: 8px;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
   transition:
     transform 160ms ease,
@@ -382,13 +386,13 @@ main {
 .step-card {
   position: relative;
   display: grid;
-  min-height: 260px;
+  grid-template-rows: auto 1fr auto auto;
+  height: 300px;
   padding: 26px;
   box-shadow: var(--shadow);
 }
 
 .step-card:nth-child(2) {
-  margin-top: 34px;
   color: #fff;
   background: var(--charcoal);
 }
@@ -399,7 +403,6 @@ main {
 }
 
 .step-card:nth-child(3) {
-  margin-top: 68px;
   background: var(--cream);
 }
 
