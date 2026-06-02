@@ -1,4 +1,4 @@
-import { Bookmark, Music2, WandSparkles } from "lucide-react";
+import { Music2 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
 const navigationItems = [
@@ -25,11 +25,6 @@ function Header() {
           </NavLink>
         ))}
       </nav>
-
-      <div className="header-actions" aria-hidden="true">
-        <WandSparkles size={18} />
-        <Bookmark size={18} />
-      </div>
     </header>
   );
 }

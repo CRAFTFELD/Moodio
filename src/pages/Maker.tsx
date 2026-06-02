@@ -8,7 +8,7 @@ import { useMoodio } from "../context/MoodioContext";
 import { examplePrompts } from "../data/examplePrompts";
 
 function Maker() {
-  const [prompt, setPrompt] = useState(examplePrompts[0].prompt);
+  const [prompt, setPrompt] = useState("");
   const navigate = useNavigate();
   const { createRecommendation, errorMessage, isLoading } = useMoodio();
 
