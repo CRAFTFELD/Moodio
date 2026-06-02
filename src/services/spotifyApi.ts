@@ -1,7 +1,16 @@
 import type { MoodAnalysis, SpotifyPlaylist, SpotifyTrack } from "../types";
 
-const SPOTIFY_ACCESS_TOKEN = import.meta.env.VITE_SPOTIFY_ACCESS_TOKEN;
+const STATIC_SPOTIFY_ACCESS_TOKEN = import.meta.env.VITE_SPOTIFY_ACCESS_TOKEN;
 const PLAYLIST_COUNT_TIMEOUT_MS = 900;
+
+type SpotifyTokenResponse = {
+  accessToken?: string;
+  access_token?: string;
+  expiresIn?: number;
+  expires_in?: number;
+};
+
+let spotifyTokenCache: { accessToken: string; expiresAt: number } | null = null;
 
 type SpotifyImage = {
   url: string;
@@ -132,6 +141,38 @@ function isSpotifyPlaylistItem(item: SpotifyPlaylistItem | null): item is Spotif
   return Boolean(item);
 }
 
+async function getSpotifyAccessToken() {
+  if (STATIC_SPOTIFY_ACCESS_TOKEN) {
+    return STATIC_SPOTIFY_ACCESS_TOKEN;
+  }
+
+  if (spotifyTokenCache && Date.now() < spotifyTokenCache.expiresAt) {
+    return spotifyTokenCache.accessToken;
+  }
+
+  const response = await fetch("/api/spotify-token");
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Spotify 토큰 발급에 실패했습니다. ${response.status} ${errorText}`);
+  }
+
+  const data = (await response.json()) as SpotifyTokenResponse;
+  const accessToken = data.accessToken ?? data.access_token;
+  const expiresIn = data.expiresIn ?? data.expires_in ?? 3600;
+
+  if (!accessToken) {
+    throw new Error("Spotify 토큰 응답 형식이 올바르지 않습니다.");
+  }
+
+  spotifyTokenCache = {
+    accessToken,
+    expiresAt: Date.now() + Math.max(expiresIn - 60, 60) * 1000,
+  };
+
+  return accessToken;
+}
+
 async function searchSpotify(query: string, type: "track" | "playlist", limit = 4) {
   const params = new URLSearchParams({
     q: query,
@@ -139,10 +180,11 @@ async function searchSpotify(query: string, type: "track" | "playlist", limit = 
     limit: String(limit),
     market: "KR",
   });
+  const accessToken = await getSpotifyAccessToken();
 
   const response = await fetch(`https://api.spotify.com/v1/search?${params.toString()}`, {
     headers: {
-      Authorization: `Bearer ${SPOTIFY_ACCESS_TOKEN}`,
+      Authorization: `Bearer ${accessToken}`,
     },
   });
 
@@ -296,9 +338,10 @@ async function fetchPlaylistTrackCount(playlistId: string) {
   const timeout = createTimeoutSignal(PLAYLIST_COUNT_TIMEOUT_MS);
 
   try {
+    const accessToken = await getSpotifyAccessToken();
     const response = await fetch(`https://api.spotify.com/v1/playlists/${playlistId}?${params.toString()}`, {
       headers: {
-        Authorization: `Bearer ${SPOTIFY_ACCESS_TOKEN}`,
+        Authorization: `Bearer ${accessToken}`,
       },
       signal: timeout.signal,
     });
@@ -341,10 +384,6 @@ async function enrichPlaylistTrackCounts(playlists: SpotifyPlaylist[]) {
 }
 
 export async function searchSpotifyByAnalysis(analysis: MoodAnalysis) {
-  if (!SPOTIFY_ACCESS_TOKEN) {
-    throw new Error(".env.local에 VITE_SPOTIFY_ACCESS_TOKEN이 없습니다.");
-  }
-
   const trackQueries = getTrackQueries(analysis);
   const playlistQueries = getPlaylistQueries(analysis);
 
