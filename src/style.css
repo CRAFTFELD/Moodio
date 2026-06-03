@@ -692,7 +692,7 @@ main {
   border-radius: 8px;
   background: #ebe4d1;
   font-size: 14px;
-  font-weight: 900;
+  font-weight: 600;
 }
 
 .keyword-panel {
@@ -700,11 +700,12 @@ main {
   align-items: center;
   gap: 10px;
   padding: 15px;
-  color: var(--ink);
+  color: #34362f;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
-  font-weight: 900;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 .track-grid {
