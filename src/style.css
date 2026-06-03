@@ -711,8 +711,7 @@ main {
 
 .track-card {
   display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
-  min-height: 180px;
+  grid-template-columns: 1fr;
   overflow: hidden;
   transition:
     transform 160ms ease,
@@ -727,8 +726,7 @@ main {
 
 .cover-link {
   display: block;
-  align-self: start;
-  width: 180px;
+  width: 100%;
   aspect-ratio: 1 / 1;
   background: #dedbd1;
 }
@@ -742,15 +740,20 @@ main {
 .track-card-body {
   display: grid;
   align-content: space-between;
-  gap: 14px;
+  gap: 18px;
   min-width: 0;
-  padding: 20px;
+  padding: 18px;
 }
 
 .track-card h3,
 .playlist-card h3 {
+  min-height: 2.5em;
   margin-top: 0;
   overflow-wrap: anywhere;
+}
+
+.track-card p {
+  min-height: 1.5em;
 }
 
 .track-meta,
@@ -763,7 +766,7 @@ main {
 .track-meta div,
 .detail-list div {
   display: grid;
-  grid-template-columns: 74px minmax(0, 1fr);
+  grid-template-columns: 58px minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -1052,12 +1055,12 @@ main {
   }
 
   .track-card {
-    grid-template-columns: 140px minmax(0, 1fr);
+    grid-template-columns: 1fr;
   }
 
   .cover-link,
   .playlist-cover {
-    width: 140px;
+    width: 100%;
   }
 
   .card-actions {
