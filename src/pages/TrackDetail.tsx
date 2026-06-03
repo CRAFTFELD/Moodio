@@ -1,43 +1,17 @@
 import { ArrowLeft, ExternalLink } from "lucide-react";
-import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import SaveButton from "../components/SaveButton";
 import { useMoodio } from "../context/MoodioContext";
-import { fetchSpotifyTrackById } from "../services/spotifyApi";
-import type { SpotifyTrack } from "../types";
 import { formatDuration } from "../utils/format";
+
+function formatPlayCount(playCount?: number) {
+  return typeof playCount === "number" ? new Intl.NumberFormat("ko-KR").format(playCount) : "Spotify API 미제공";
+}
 
 function TrackDetail() {
   const { id } = useParams();
   const { findTrackById } = useMoodio();
   const track = id ? findTrackById(id) : undefined;
-  const [latestTrack, setLatestTrack] = useState<SpotifyTrack | null>(null);
-
-  useEffect(() => {
-    setLatestTrack(null);
-
-    if (!track?.id || typeof track.popularity === "number") {
-      return;
-    }
-
-    let cancelled = false;
-
-    fetchSpotifyTrackById(track.id)
-      .then((updatedTrack) => {
-        if (!cancelled) {
-          setLatestTrack(updatedTrack);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setLatestTrack(null);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [track?.id, track?.popularity]);
 
   if (!track) {
     return (
@@ -52,8 +26,7 @@ function TrackDetail() {
     );
   }
 
-  const displayTrack = latestTrack ?? track;
-  const popularityLabel = typeof displayTrack.popularity === "number" ? `${displayTrack.popularity} / 100` : "정보 없음";
+  const playCountLabel = formatPlayCount(track.playCount);
 
   return (
     <section className="page-section track-detail-layout">
@@ -63,38 +36,38 @@ function TrackDetail() {
       </Link>
 
       <div className="track-detail">
-        <img src={displayTrack.albumCover} alt={`${displayTrack.album} 앨범 커버`} />
+        <img src={track.albumCover} alt={`${track.album} 앨범 커버`} />
 
         <div className="track-detail-copy">
           <p className="section-kicker">Track Detail</p>
-          <h1>{displayTrack.title}</h1>
-          <p className="detail-artist">{displayTrack.artist}</p>
+          <h1>{track.title}</h1>
+          <p className="detail-artist">{track.artist}</p>
 
           <dl className="detail-list">
             <div>
               <dt>앨범명</dt>
-              <dd>{displayTrack.album}</dd>
+              <dd>{track.album}</dd>
             </div>
             <div>
               <dt>발매일</dt>
-              <dd>{displayTrack.releaseDate}</dd>
+              <dd>{track.releaseDate}</dd>
             </div>
             <div>
-              <dt>인기도</dt>
-              <dd>{popularityLabel}</dd>
+              <dt>조회수</dt>
+              <dd>{playCountLabel}</dd>
             </div>
             <div>
               <dt>재생 시간</dt>
-              <dd>{formatDuration(displayTrack.durationMs)}</dd>
+              <dd>{formatDuration(track.durationMs)}</dd>
             </div>
           </dl>
 
           <div className="detail-actions">
-            <a className="button primary-button" href={displayTrack.spotifyUrl} target="_blank" rel="noreferrer">
+            <a className="button primary-button" href={track.spotifyUrl} target="_blank" rel="noreferrer">
               Spotify에서 열기
               <ExternalLink size={18} aria-hidden="true" />
             </a>
-            <SaveButton track={displayTrack} />
+            <SaveButton track={track} />
           </div>
         </div>
       </div>

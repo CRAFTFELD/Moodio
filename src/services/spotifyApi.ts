@@ -447,20 +447,3 @@ export async function searchSpotifyByAnalysis(analysis: MoodAnalysis) {
     playlists: playlistsWithTrackCounts,
   };
 }
-
-export async function fetchSpotifyTrackById(trackId: string) {
-  const accessToken = await getSpotifyAccessToken();
-  const params = new URLSearchParams({ market: "KR" });
-  const response = await fetch(`https://api.spotify.com/v1/tracks/${trackId}?${params.toString()}`, {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Spotify 곡 상세 조회에 실패했습니다. ${response.status} ${errorText}`);
-  }
-
-  return mapTrack((await response.json()) as SpotifyTrackItem);
-}
