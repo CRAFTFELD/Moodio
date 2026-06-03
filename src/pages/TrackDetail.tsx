@@ -4,10 +4,6 @@ import SaveButton from "../components/SaveButton";
 import { useMoodio } from "../context/MoodioContext";
 import { formatDuration } from "../utils/format";
 
-function formatPlayCount(playCount?: number) {
-  return typeof playCount === "number" ? new Intl.NumberFormat("ko-KR").format(playCount) : "Spotify API 미제공";
-}
-
 function TrackDetail() {
   const { id } = useParams();
   const { findTrackById } = useMoodio();
@@ -25,8 +21,6 @@ function TrackDetail() {
       </section>
     );
   }
-
-  const playCountLabel = formatPlayCount(track.playCount);
 
   return (
     <section className="page-section track-detail-layout">
@@ -51,10 +45,6 @@ function TrackDetail() {
             <div>
               <dt>발매일</dt>
               <dd>{track.releaseDate}</dd>
-            </div>
-            <div>
-              <dt>조회수</dt>
-              <dd>{playCountLabel}</dd>
             </div>
             <div>
               <dt>재생 시간</dt>

@@ -15,7 +15,6 @@ export type SpotifyTrack = {
   albumCover: string;
   releaseDate: string;
   popularity?: number;
-  playCount?: number;
   spotifyUrl: string;
   previewUrl?: string;
   durationMs?: number;
