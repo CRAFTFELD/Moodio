@@ -667,6 +667,11 @@ main {
   gap: 14px;
 }
 
+.ai-card + .section-heading {
+  border-top: 0;
+  padding-top: 0;
+}
+
 .tag-list {
   display: flex;
   flex-wrap: wrap;
