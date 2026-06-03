@@ -32,7 +32,7 @@ type SpotifyTrackItem = {
   external_urls: {
     spotify: string;
   };
-  popularity: number;
+  popularity?: number;
   preview_url?: string | null;
   duration_ms?: number;
 };
@@ -291,7 +291,7 @@ function getTokens(text: string) {
 function scoreTrack(track: SpotifyTrack, query: string, queryIndex: number) {
   const searchableText = `${track.title} ${track.artist} ${track.album}`.toLowerCase();
   const normalizedQuery = query.toLowerCase();
-  let score = track.popularity / 100 - queryIndex * 0.08;
+  let score = (track.popularity ?? 0) / 100 - queryIndex * 0.08;
 
   if (normalizedQuery.startsWith("artist:")) {
     const artistQuery = normalizedQuery.replace("artist:", "").trim();
@@ -446,4 +446,21 @@ export async function searchSpotifyByAnalysis(analysis: MoodAnalysis) {
     tracks,
     playlists: playlistsWithTrackCounts,
   };
+}
+
+export async function fetchSpotifyTrackById(trackId: string) {
+  const accessToken = await getSpotifyAccessToken();
+  const params = new URLSearchParams({ market: "KR" });
+  const response = await fetch(`https://api.spotify.com/v1/tracks/${trackId}?${params.toString()}`, {
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`Spotify 곡 상세 조회에 실패했습니다. ${response.status} ${errorText}`);
+  }
+
+  return mapTrack((await response.json()) as SpotifyTrackItem);
 }
