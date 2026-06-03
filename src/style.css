@@ -510,10 +510,14 @@ main {
 }
 
 .prompt-form label {
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 900;
-  text-transform: uppercase;
+  color: #55584f;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.prompt-form .primary-button {
+  min-width: 136px;
+  font-weight: 600;
 }
 
 .prompt-form textarea {

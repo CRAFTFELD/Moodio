@@ -35,7 +35,7 @@ function PromptInput({ value, isLoading, onChange, onSubmit }: PromptInputProps)
         rows={6}
       />
       <button className="button primary-button" type="submit" disabled={!value.trim() || isLoading}>
-        추천 만들기
+        만들기
         <Send size={18} aria-hidden="true" />
       </button>
     </form>
