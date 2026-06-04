@@ -60,7 +60,6 @@ function saveRecommendationCache(prompt: string, recommendation: RecommendationB
 
     localStorage.setItem(RECOMMENDATION_CACHE_KEY, JSON.stringify(Object.fromEntries(recentEntries)));
   } catch {
-    // 캐시 저장 실패는 추천 기능 자체를 막지 않습니다.
   }
 }
 

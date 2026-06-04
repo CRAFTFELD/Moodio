@@ -33,7 +33,6 @@ async function loadLocalEnv() {
       }
     }
   } catch {
-    // Railway injects variables through process.env; local .env.local is optional.
   }
 }
 
@@ -145,6 +144,4 @@ const server = createServer(async (request, response) => {
   }
 });
 
-server.listen(port, "0.0.0.0", () => {
-  console.log(`Moodio server listening on ${port}`);
-});
+server.listen(port, "0.0.0.0");
